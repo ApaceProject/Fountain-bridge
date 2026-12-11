@@ -1,6 +1,7 @@
 package micheal65536.fountain.utils;
 
 import com.github.steveice10.mc.protocol.data.game.level.event.BreakBlockEventData;
+import com.github.steveice10.mc.protocol.data.game.level.event.BreakPotionEventData;
 import com.github.steveice10.mc.protocol.data.game.level.event.LevelEventData;
 import com.github.steveice10.mc.protocol.data.game.level.particle.Particle;
 import com.github.steveice10.mc.protocol.data.game.level.sound.BuiltinSound;
@@ -50,6 +51,17 @@ public class EffectManager
 					return true;
 				}
 				this.sendLevelEvent(LevelEvent.PARTICLE_DESTROY_BLOCK, bedrockMapping.id, position.toFloat());
+				return true;
+			}
+			case BREAK_SPLASH_POTION, BREAK_SPLASH_POTION2 ->
+			{
+				if (!(eventData instanceof BreakPotionEventData breakPotionEventData))
+				{
+					return false;
+				}
+				Vector3f centre = position.toFloat().add(0.5f, 0.0f, 0.5f);
+				this.sendLevelEvent(LevelEvent.PARTICLE_POTION_SPLASH, breakPotionEventData.getPotionId(), centre);
+				this.sendPlaySound("random.glass", centre, 1.0f, 1.0f);
 				return true;
 			}
 			default ->
