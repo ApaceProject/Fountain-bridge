@@ -13,6 +13,7 @@ import org.cloudburstmc.math.vector.Vector4f;
 import org.cloudburstmc.protocol.bedrock.data.LevelEvent;
 import org.cloudburstmc.protocol.bedrock.data.LevelEventType;
 import org.cloudburstmc.protocol.bedrock.data.SoundEvent;
+import org.cloudburstmc.protocol.bedrock.packet.ExplodePacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelEventPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelSoundEventPacket;
 import org.cloudburstmc.protocol.bedrock.packet.PlaySoundPacket;
@@ -21,6 +22,8 @@ import org.jetbrains.annotations.NotNull;
 import micheal65536.fountain.PlayerSession;
 import micheal65536.fountain.mappings.DirectSounds;
 import micheal65536.fountain.registry.JavaBlocks;
+
+import java.util.List;
 
 // this groups level events, particle events, and sound events together and dispatches each event in the appropriate way for Bedrock
 public class EffectManager
@@ -143,6 +146,20 @@ public class EffectManager
 	public void sendItemPickupSound(@NotNull Vector3f position)
 	{
 		this.sendPlaySound("item.pickup", position, 1.0f, 1.0f);
+	}
+
+	public void sendExplosion(@NotNull Vector3f position, float radius, @NotNull List<Vector3i> blocks)
+	{
+		ExplodePacket explodePacket = new ExplodePacket();
+		explodePacket.setPosition(position);
+		explodePacket.setRadius(radius);
+		Vector3i origin = position.floor().toInt();
+		for (Vector3i block : blocks)
+		{
+			explodePacket.getRecords().add(block.sub(origin));
+		}
+		this.playerSession.sendBedrockPacket(explodePacket);
+		this.sendSoundEvent(SoundEvent.EXPLODE, "", -1, position);
 	}
 
 	public void sendBlockHit(@NotNull Vector3i blockPosition, int bedrockBlockId, int face)

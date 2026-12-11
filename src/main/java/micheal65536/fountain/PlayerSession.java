@@ -20,6 +20,7 @@ import com.github.steveice10.mc.protocol.data.game.entity.player.Hand;
 import com.github.steveice10.mc.protocol.data.game.entity.player.HandPreference;
 import com.github.steveice10.mc.protocol.data.game.entity.player.PlayerAction;
 import com.github.steveice10.mc.protocol.data.game.level.block.BlockChangeEntry;
+import com.github.steveice10.mc.protocol.data.game.level.block.ExplosionInteraction;
 import com.github.steveice10.mc.protocol.data.game.level.event.LevelEvent;
 import com.github.steveice10.mc.protocol.data.game.level.event.LevelEventData;
 import com.github.steveice10.mc.protocol.data.game.level.event.LevelEventType;
@@ -38,6 +39,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.Cli
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetSlotPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundBlockEntityDataPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundBlockEventPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundExplodePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundLevelChunkWithLightPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.ServerboundClientCommandPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.player.ServerboundPlayerActionPacket;
@@ -130,6 +132,7 @@ import micheal65536.fountain.utils.entities.RemotePlayerJavaEntityInstance;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.EnumSet;
@@ -452,6 +455,24 @@ public final class PlayerSession
 			return;
 		}
 		this.chunkManager.tick();
+
+		try
+		{
+			this.mutex.lockInterruptibly();
+		}
+		catch (InterruptedException exception)
+		{
+			Thread.currentThread().interrupt();
+			return;
+		}
+		try
+		{
+			this.entityManager.tick();
+		}
+		finally
+		{
+			this.mutex.unlock();
+		}
 	}
 
 	public void onJavaLogin(@NotNull ClientboundLoginPacket clientboundLoginPacket)
@@ -1327,6 +1348,22 @@ public final class PlayerSession
 	public String getJavaEntityIdentifierNear(@NotNull Vector3f position, float maxDistance)
 	{
 		return this.entityManager.getJavaEntityIdentifierNear(position, maxDistance);
+	}
+
+	public void onJavaExplosion(@NotNull ClientboundExplodePacket clientboundExplodePacket)
+	{
+		Vector3f position = Vector3f.from(clientboundExplodePacket.getX(), clientboundExplodePacket.getY(), clientboundExplodePacket.getZ());
+		ArrayList<Vector3i> blocks = new ArrayList<>();
+		ExplosionInteraction blockInteraction = clientboundExplodePacket.getBlockInteraction();
+		if (blockInteraction == ExplosionInteraction.DESTROY || blockInteraction == ExplosionInteraction.DESTROY_WITH_DECAY)
+		{
+			Vector3i origin = Vector3i.from((int) Math.floor(clientboundExplodePacket.getX()), (int) Math.floor(clientboundExplodePacket.getY()), (int) Math.floor(clientboundExplodePacket.getZ()));
+			for (Vector3i offset : clientboundExplodePacket.getExploded())
+			{
+				blocks.add(origin.add(offset));
+			}
+		}
+		this.effectManager.sendExplosion(position, clientboundExplodePacket.getRadius(), blocks);
 	}
 
 	public void onJavaSoundEvent(@NotNull Sound sound, @NotNull Vector3f position, float pitch, float volume)

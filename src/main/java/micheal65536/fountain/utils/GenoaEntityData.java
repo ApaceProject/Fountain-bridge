@@ -26,6 +26,12 @@ public final class GenoaEntityData extends Bedrock_v425_Genoa
 			.update(EntityDataTypes.FLAGS, new FlagTransformer(GENOA_ENTITY_FLAGS, 0))
 			.remove(91)
 			.replace(EntityDataTypes.FLAGS_2, 92, EntityDataFormat.LONG, new FlagTransformer(GENOA_ENTITY_FLAGS, 1))
+			.remove(53)
+			.remove(54)
+			.remove(55)
+			.insert(EntityDataTypes.WIDTH, 54, EntityDataFormat.FLOAT)
+			.insert(EntityDataTypes.HEIGHT, 55, EntityDataFormat.FLOAT)
+			.insert(EntityDataTypes.FUSE_TIME, 56, EntityDataFormat.INT)
 			.build();
 
 	@NotNull

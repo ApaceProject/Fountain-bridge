@@ -52,10 +52,15 @@ public class BaseJavaEntityInstanceWithSingleBedrockEntityInstance<T extends Bas
 		this.entityIdentifier = entityIdentifier;
 	}
 
+	protected float getBedrockHeightOffset()
+	{
+		return 0.0f;
+	}
+
 	@Override
 	protected void onAdded()
 	{
-		this.bedrockEntityInstance.setPos(this.getPos());
+		this.bedrockEntityInstance.setPos(this.getPos().add(0.0f, this.getBedrockHeightOffset(), 0.0f));
 		this.bedrockEntityInstance.setVelocity(this.getVelocity());
 		this.bedrockEntityInstance.setOnGround(this.getOnGround());
 		this.bedrockEntityInstance.setYaw(this.getYaw());
@@ -79,7 +84,7 @@ public class BaseJavaEntityInstanceWithSingleBedrockEntityInstance<T extends Bas
 	@Override
 	protected void onPositionChanged()
 	{
-		this.bedrockEntityInstance.setPos(this.getPos());
+		this.bedrockEntityInstance.setPos(this.getPos().add(0.0f, this.getBedrockHeightOffset(), 0.0f));
 		this.bedrockEntityInstance.setOnGround(this.getOnGround());
 		this.bedrockEntityInstance.setYaw(this.getYaw());
 		this.bedrockEntityInstance.setPitch(this.getPitch());

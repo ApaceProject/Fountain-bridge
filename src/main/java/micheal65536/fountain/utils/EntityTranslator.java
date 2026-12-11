@@ -4,9 +4,6 @@ import com.github.steveice10.mc.protocol.data.game.entity.object.FallingBlockDat
 import com.github.steveice10.mc.protocol.data.game.entity.object.ObjectData;
 import com.github.steveice10.mc.protocol.data.game.entity.type.EntityType;
 import org.apache.logging.log4j.LogManager;
-import org.cloudburstmc.protocol.bedrock.data.entity.EntityDataType;
-import org.cloudburstmc.protocol.bedrock.data.entity.EntityDataTypes;
-import org.cloudburstmc.protocol.bedrock.data.entity.EntityFlag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,6 +18,7 @@ import micheal65536.fountain.utils.entities.BoneSpiderJavaEntityInstance;
 import micheal65536.fountain.utils.entities.CreeperBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.CreeperJavaEntityInstance;
 import micheal65536.fountain.utils.entities.FallingBlockBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.FallingBlockJavaEntityInstance;
 import micheal65536.fountain.utils.entities.ItemJavaEntityInstance;
 import micheal65536.fountain.utils.entities.MinecartBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.MinecartJavaEntityInstance;
@@ -42,13 +40,11 @@ import micheal65536.fountain.utils.entities.SheepBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.SheepJavaEntityInstance;
 import micheal65536.fountain.utils.entities.SpiderBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.SpiderJavaEntityInstance;
+import micheal65536.fountain.utils.entities.TntJavaEntityInstance;
 import micheal65536.fountain.utils.entities.WoolyCowBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.WoolyCowJavaEntityInstance;
 import micheal65536.fountain.utils.entities.ZombieBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.ZombieJavaEntityInstance;
-
-import java.util.Map;
-import java.util.Set;
 
 public class EntityTranslator
 {
@@ -95,27 +91,12 @@ public class EntityTranslator
 					LogManager.getLogger().warn("Falling block entity for block with no mapping {}", JavaBlocks.getName(javaBlockId));
 					yield null;
 				}
-				yield new BaseJavaEntityInstanceWithSingleBedrockEntityInstance<>("minecraft:falling_block", new FallingBlockBedrockEntityInstance(bedrockMapping.id));
+				yield new FallingBlockJavaEntityInstance(new FallingBlockBedrockEntityInstance(bedrockMapping.id));
 			}
 			case ARROW -> new BaseJavaEntityInstanceWithSingleBedrockEntityInstance<>("minecraft:arrow", new BaseBedrockEntityInstance());    // TODO: does Minecraft Earth have potion and spectral arrows?
 			case EGG -> new BaseJavaEntityInstanceWithSingleBedrockEntityInstance<>("minecraft:egg", new BaseBedrockEntityInstance());    // TODO: movement is broken
 			case SNOWBALL -> new BaseJavaEntityInstanceWithSingleBedrockEntityInstance<>("minecraft:snowball", new BaseBedrockEntityInstance());    // TODO: movement is broken
-			case TNT -> new BaseJavaEntityInstanceWithSingleBedrockEntityInstance<>("minecraft:tnt", new BaseBedrockEntityInstance()    // TODO: needs tick for fuse, falls through ground???
-			{
-				@Override
-				protected void getEntityData(@NotNull Map<EntityDataType<?>, ?> entityData)
-				{
-					super.getEntityData(entityData);
-					putEntityData(entityData, EntityDataTypes.FUSE_TIME, 60);
-				}
-
-				@Override
-				protected void getEntityFlags(@NotNull Set<EntityFlag> entityFlags)
-				{
-					super.getEntityFlags(entityFlags);
-					entityFlags.add(EntityFlag.IGNITED);
-				}
-			});
+			case TNT -> new TntJavaEntityInstance();
 
 			default -> null;
 		};

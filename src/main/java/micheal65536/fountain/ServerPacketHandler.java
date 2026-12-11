@@ -45,6 +45,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.Clientb
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundBlockUpdatePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundChunkBatchFinishedPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundChunkBatchStartPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundExplodePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundForgetLevelChunkPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundGameEventPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundLevelChunkWithLightPacket;
@@ -245,6 +246,10 @@ public final class ServerPacketHandler extends SessionAdapter
 			else if (packet instanceof ClientboundSoundPacket)
 			{
 				this.playerSession.onJavaSoundEvent(((ClientboundSoundPacket) packet).getSound(), Vector3f.from(((ClientboundSoundPacket) packet).getX(), ((ClientboundSoundPacket) packet).getY(), ((ClientboundSoundPacket) packet).getZ()), ((ClientboundSoundPacket) packet).getPitch(), ((ClientboundSoundPacket) packet).getVolume());
+			}
+			else if (packet instanceof ClientboundExplodePacket)
+			{
+				this.playerSession.onJavaExplosion((ClientboundExplodePacket) packet);
 			}
 
 			else if (packet instanceof ClientboundAddEntityCustomPacket)

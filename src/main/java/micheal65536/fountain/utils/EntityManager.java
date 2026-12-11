@@ -46,6 +46,7 @@ import micheal65536.fountain.utils.entities.LocalPlayerJavaEntityInstance;
 import micheal65536.fountain.utils.entities.RemotePlayerBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.RemotePlayerJavaEntityInstance;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -259,6 +260,14 @@ public class EntityManager
 
 		entityInstance.entityManager = this;
 		this.bedrockEntities.put(entityInstance.instanceId, entityInstance);
+	}
+
+	public void tick()
+	{
+		for (JavaEntityInstance entityInstance : new ArrayList<>(this.javaEntities.values()))
+		{
+			entityInstance.onTick();
+		}
 	}
 
 	@Nullable
@@ -531,6 +540,11 @@ public class EntityManager
 		}
 
 		protected void onHurt()
+		{
+			// empty
+		}
+
+		protected void onTick()
 		{
 			// empty
 		}
