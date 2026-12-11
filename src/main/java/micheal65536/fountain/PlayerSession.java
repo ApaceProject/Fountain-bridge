@@ -5,6 +5,7 @@ import com.github.steveice10.mc.protocol.codec.MinecraftPacket;
 import com.github.steveice10.mc.protocol.data.game.ClientCommand;
 import com.github.steveice10.mc.protocol.data.game.PlayerListEntry;
 import com.github.steveice10.mc.protocol.data.game.PlayerListEntryAction;
+import com.github.steveice10.mc.protocol.data.game.entity.Effect;
 import com.github.steveice10.mc.protocol.data.game.entity.EntityEvent;
 import com.github.steveice10.mc.protocol.data.game.entity.attribute.Attribute;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.EntityMetadata;
@@ -87,6 +88,7 @@ import org.cloudburstmc.protocol.bedrock.packet.GenoaItemParticlePacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaPlayerHurtPacket;
 import org.cloudburstmc.protocol.bedrock.packet.InventoryTransactionPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelChunkPacket;
+import org.cloudburstmc.protocol.bedrock.packet.MobEffectPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MobEquipmentPacket;
 import org.cloudburstmc.protocol.bedrock.packet.NetworkChunkPublisherUpdatePacket;
 import org.cloudburstmc.protocol.bedrock.packet.PlayStatusPacket;
@@ -168,6 +170,7 @@ public final class PlayerSession
 	private final HashMap<Integer, String> javaBiomes = new HashMap<>();
 	private final HashMap<Integer, String> javaDamageTypes = new HashMap<>();
 	private LocalPlayerJavaEntityInstance javaPlayerEntityInstance;
+	private final EnumSet<Effect> javaPlayerEffects = EnumSet.noneOf(Effect.class);
 	private final HashMap<UUID, String> remotePlayerNames = new HashMap<>();
 	private final HashMap<Integer, UUID> remotePlayerEntityIds = new HashMap<>();
 	private volatile Set<String> visibleRemotePlayers = Set.of();
@@ -605,6 +608,7 @@ public final class PlayerSession
 	public void onJavaRespawn(@NotNull ClientboundRespawnPacket clientboundRespawnPacket)
 	{
 		this.setJavaWorldName(clientboundRespawnPacket.getCommonPlayerSpawnInfo().getWorldName());
+		this.removeJavaPlayerEffects();
 	}
 
 	private void setJavaWorldName(@Nullable String worldName)
@@ -926,6 +930,64 @@ public final class PlayerSession
 	public void onJavaPlayerHealth(float health)
 	{
 		this.javaPlayerEntityInstance.setHealth(health);
+	}
+
+	public void onJavaEntityEffectAdded(int javaEntityInstanceId, @Nullable Effect effect, int amplifier, int duration, boolean showParticles)
+	{
+		if (effect == null || this.javaPlayerEntityInstance == null || javaEntityInstanceId != this.javaPlayerEntityInstance.getInstanceId())
+		{
+			return;
+		}
+		int bedrockEffectId = getBedrockEffectId(effect);
+		if (bedrockEffectId == 0)
+		{
+			return;
+		}
+		this.javaPlayerEffects.add(effect);
+		this.sendMobEffect(MobEffectPacket.Event.ADD, bedrockEffectId, amplifier, duration < 0 ? Integer.MAX_VALUE : duration, showParticles);
+	}
+
+	public void onJavaEntityEffectRemoved(int javaEntityInstanceId, @Nullable Effect effect)
+	{
+		if (effect == null || this.javaPlayerEntityInstance == null || javaEntityInstanceId != this.javaPlayerEntityInstance.getInstanceId())
+		{
+			return;
+		}
+		if (this.javaPlayerEffects.remove(effect))
+		{
+			this.sendMobEffect(MobEffectPacket.Event.REMOVE, getBedrockEffectId(effect), 0, 0, false);
+		}
+	}
+
+	private void removeJavaPlayerEffects()
+	{
+		for (Effect effect : this.javaPlayerEffects)
+		{
+			this.sendMobEffect(MobEffectPacket.Event.REMOVE, getBedrockEffectId(effect), 0, 0, false);
+		}
+		this.javaPlayerEffects.clear();
+	}
+
+	private void sendMobEffect(@NotNull MobEffectPacket.Event event, int bedrockEffectId, int amplifier, int duration, boolean showParticles)
+	{
+		MobEffectPacket mobEffectPacket = new MobEffectPacket();
+		mobEffectPacket.setRuntimeEntityId(this.javaPlayerEntityInstance.bedrockEntityInstance.getInstanceId());
+		mobEffectPacket.setEvent(event);
+		mobEffectPacket.setEffectId(bedrockEffectId);
+		mobEffectPacket.setAmplifier(amplifier);
+		mobEffectPacket.setParticles(showParticles);
+		mobEffectPacket.setDuration(duration);
+		this.sendBedrockPacket(mobEffectPacket);
+	}
+
+	private static int getBedrockEffectId(@NotNull Effect effect)
+	{
+		return switch (effect)
+		{
+			case WEAKNESS -> 18;
+			case POISON -> 19;
+			default -> 0;
+		};
 	}
 
 	public void onJavaPlayerKilled(int javaEntityInstanceId)

@@ -21,6 +21,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.Client
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundMoveEntityPosRotPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundMoveEntityRotPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundRemoveEntitiesPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundRemoveMobEffectPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundRotateHeadPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundSetEntityDataPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundSetEntityMotionPacket;
@@ -29,6 +30,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.Client
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundTakeItemEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundTeleportEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundUpdateAttributesPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundUpdateMobEffectPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundBlockChangedAckPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerCombatKillPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerPositionPacket;
@@ -312,6 +314,14 @@ public final class ServerPacketHandler extends SessionAdapter
 			else if (packet instanceof ClientboundUpdateAttributesPacket)
 			{
 				this.playerSession.onJavaEntityUpdateAttributes(((ClientboundUpdateAttributesPacket) packet).getEntityId(), ((ClientboundUpdateAttributesPacket) packet).getAttributes());
+			}
+			else if (packet instanceof ClientboundUpdateMobEffectPacket)
+			{
+				this.playerSession.onJavaEntityEffectAdded(((ClientboundUpdateMobEffectPacket) packet).getEntityId(), ((ClientboundUpdateMobEffectPacket) packet).getEffect(), ((ClientboundUpdateMobEffectPacket) packet).getAmplifier(), ((ClientboundUpdateMobEffectPacket) packet).getDuration(), ((ClientboundUpdateMobEffectPacket) packet).isShowParticles());
+			}
+			else if (packet instanceof ClientboundRemoveMobEffectPacket)
+			{
+				this.playerSession.onJavaEntityEffectRemoved(((ClientboundRemoveMobEffectPacket) packet).getEntityId(), ((ClientboundRemoveMobEffectPacket) packet).getEffect());
 			}
 			else if (packet instanceof ClientboundSetEquipmentPacket)
 			{
