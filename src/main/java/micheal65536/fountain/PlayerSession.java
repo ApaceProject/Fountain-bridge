@@ -1239,7 +1239,7 @@ public final class PlayerSession
 		if (collectorJavaEntityId == this.javaPlayerEntityInstance.getInstanceId())    // TODO: handle items taken by other players
 		{
 			ItemData item = ((ItemJavaEntityInstance) collectedJavaEntityInstance).getItem();
-			if (item != null)
+			if (item != null && !item.isNull() && item.getDefinition() != null)
 			{
 				this.sendItemParticle(item.getDefinition().getRuntimeId(), item.getDamage(), collectedJavaEntityInstance.getPos(), this.javaPlayerEntityInstance.bedrockEntityInstance.getInstanceId());
 			}
@@ -1342,6 +1342,11 @@ public final class PlayerSession
 		{
 			LogManager.getLogger().debug("Unhandled particle event {}", particle.getType().name());
 		}
+	}
+
+	public int getBedrockBlock(@NotNull Vector3i position)
+	{
+		return this.chunkManager.getBedrockBlock(position);
 	}
 
 	@Nullable

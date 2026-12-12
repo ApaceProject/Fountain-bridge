@@ -3,6 +3,10 @@
     "bell": {
       "use": "block.bell.hit"
     },
+    "fence_gate": {
+      "close": "random.door_close",
+      "open": "random.door_open"
+    },
     "glass": {
       "break": "random.glass",
       "fall": "fall.stone",
@@ -23,6 +27,14 @@
       "hit": "hit.gravel",
       "place": "dig.gravel",
       "step": "step.gravel"
+    },
+    "iron_door": {
+      "close": "random.door_close",
+      "open": "random.door_open"
+    },
+    "iron_trapdoor": {
+      "close": "random.door_close",
+      "open": "random.door_open"
     },
     "ladder": {
       "break": "dig.wood",
@@ -74,12 +86,27 @@
       "place": "dig.stone",
       "step": "step.stone"
     },
+    "vine": {
+      "break": "dig.grass",
+      "fall": "fall.grass",
+      "hit": "hit.grass",
+      "place": "dig.grass",
+      "step": "step.grass"
+    },
     "wood": {
       "break": "dig.wood",
       "fall": "fall.wood",
       "hit": "hit.wood",
       "place": "dig.wood",
       "step": "step.wood"
+    },
+    "wooden_door": {
+      "close": "random.door_close",
+      "open": "random.door_open"
+    },
+    "wooden_trapdoor": {
+      "close": "random.door_close",
+      "open": "random.door_open"
     },
     "wool": {
       "break": "dig.cloth",
@@ -165,6 +192,13 @@
     "creeper": {
       "hurt": "say",
       "primed": "random.fuse"
+    },
+    "drowned": {
+      "ambient_water": "say_water",
+      "death_water": "death_water",
+      "hurt_water": "hurt_water",
+      "shoot": "shoot",
+      "swim": "swim"
     },
     "glow_squid": {
       "_bedrock_name": "squid",
@@ -263,6 +297,7 @@
       "destroy_egg": "fall.egg"
     }
   },
+  "intentionally_empty": "_ignore",
   "item": {
     "flintandsteel": {
       "use": "fire.ignite"

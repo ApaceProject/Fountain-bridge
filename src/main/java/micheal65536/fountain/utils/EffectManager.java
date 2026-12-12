@@ -21,13 +21,29 @@ import org.jetbrains.annotations.NotNull;
 
 import micheal65536.fountain.PlayerSession;
 import micheal65536.fountain.mappings.DirectSounds;
+import micheal65536.fountain.registry.BedrockBlocks;
 import micheal65536.fountain.registry.JavaBlocks;
 
 import java.util.List;
+import java.util.Map;
 
 // this groups level events, particle events, and sound events together and dispatches each event in the appropriate way for Bedrock
 public class EffectManager
 {
+	private static final Map<String, SoundEvent> BLOCK_SOUND_EVENTS = Map.ofEntries(
+			Map.entry("block.wooden_button.click_on", SoundEvent.POWER_ON),
+			Map.entry("block.wooden_button.click_off", SoundEvent.POWER_OFF),
+			Map.entry("block.stone_button.click_on", SoundEvent.POWER_ON),
+			Map.entry("block.stone_button.click_off", SoundEvent.POWER_OFF),
+			Map.entry("block.wooden_pressure_plate.click_on", SoundEvent.POWER_ON),
+			Map.entry("block.wooden_pressure_plate.click_off", SoundEvent.POWER_OFF),
+			Map.entry("block.stone_pressure_plate.click_on", SoundEvent.POWER_ON),
+			Map.entry("block.stone_pressure_plate.click_off", SoundEvent.POWER_OFF),
+			Map.entry("block.metal_pressure_plate.click_on", SoundEvent.POWER_ON),
+			Map.entry("block.metal_pressure_plate.click_off", SoundEvent.POWER_OFF),
+			Map.entry("item.shovel.flatten", SoundEvent.ITEM_USE_ON)
+	);
+
 	private final PlayerSession playerSession;
 
 	public EffectManager(@NotNull PlayerSession playerSession)
@@ -88,7 +104,16 @@ public class EffectManager
 
 		String javaName = sound.getName();
 
-		// TODO: do specific handling here
+		SoundEvent blockSoundEvent = BLOCK_SOUND_EVENTS.get(javaName);
+		if (blockSoundEvent != null)
+		{
+			int bedrockBlockId = this.playerSession.getBedrockBlock(position.floor().toInt());
+			if (bedrockBlockId != BedrockBlocks.AIR)
+			{
+				this.sendSoundEvent(blockSoundEvent, "", bedrockBlockId, position);
+			}
+			return true;
+		}
 
 		String bedrockName = null;
 		if (DirectSounds.hasVariantSoundMapping(javaName))
