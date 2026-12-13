@@ -14,6 +14,7 @@ import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.cloudburstmc.netty.channel.raknet.RakChannelFactory;
+import org.cloudburstmc.netty.channel.raknet.config.RakChannelOption;
 import org.cloudburstmc.protocol.bedrock.BedrockServerSession;
 import org.cloudburstmc.protocol.bedrock.data.definitions.BlockDefinition;
 import org.cloudburstmc.protocol.bedrock.data.definitions.ItemDefinition;
@@ -55,6 +56,8 @@ import java.util.function.IntFunction;
 
 public class Main
 {
+	private static final int PACKET_LIMIT = 4096;
+
 	public static final DefinitionRegistry<BlockDefinition> BLOCK_DEFINITION_REGISTRY = new CachingDefinitionRegistry<>(runtimeId -> new BlockDefinition()
 	{
 		@Override
@@ -217,6 +220,7 @@ public class Main
 		}));
 		new ServerBootstrap()
 				.channelFactory(RakChannelFactory.server(NioDatagramChannel.class))
+				.option(RakChannelOption.RAK_PACKET_LIMIT, PACKET_LIMIT)
 				.group(new NioEventLoopGroup())
 				.childHandler(new BedrockServerInitializer()
 				{
