@@ -354,8 +354,14 @@ public class InventoryManager
 		this.sentInventorySyncRequestClearHotbar = clearHotbar;
 	}
 
-	private void sendSetHotbarRequest(GenoaInventoryHelper.Item[] hotbar)
+	private GenoaInventoryHelper.Item[] removeUntranslatableItems(GenoaInventoryHelper.Item[] hotbar)
 	{
+		return Arrays.stream(hotbar).map(item -> this.genoaInventoryHelper.toItemStack(item) != null ? item : null).toArray(GenoaInventoryHelper.Item[]::new);
+	}
+
+	private void sendSetHotbarRequest(GenoaInventoryHelper.Item[] requestedHotbar)
+	{
+		GenoaInventoryHelper.Item[] hotbar = this.removeUntranslatableItems(requestedHotbar);
 		ByteBuf byteBuf = Unpooled.buffer();
 		byteBuf.writeBoolean(false);
 		for (GenoaInventoryHelper.Item item : hotbar)
@@ -378,8 +384,9 @@ public class InventoryManager
 		this.setHotbarRequestSent = true;
 	}
 
-	private void sendInitialSetHotbarRequest(GenoaInventoryHelper.Item[] hotbar)
+	private void sendInitialSetHotbarRequest(GenoaInventoryHelper.Item[] requestedHotbar)
 	{
+		GenoaInventoryHelper.Item[] hotbar = this.removeUntranslatableItems(requestedHotbar);
 		ByteBuf byteBuf = Unpooled.buffer();
 		byteBuf.writeBoolean(true);
 		for (GenoaInventoryHelper.Item item : hotbar)
