@@ -19,6 +19,8 @@ import micheal65536.fountain.utils.entities.CreeperBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.CreeperJavaEntityInstance;
 import micheal65536.fountain.utils.entities.FallingBlockBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.FallingBlockJavaEntityInstance;
+import micheal65536.fountain.utils.entities.HornedSheepBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.HornedSheepJavaEntityInstance;
 import micheal65536.fountain.utils.entities.ItemJavaEntityInstance;
 import micheal65536.fountain.utils.entities.MinecartBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.MinecartJavaEntityInstance;
@@ -38,6 +40,8 @@ import micheal65536.fountain.utils.entities.RabbitBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.RabbitJavaEntityInstance;
 import micheal65536.fountain.utils.entities.SheepBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.SheepJavaEntityInstance;
+import micheal65536.fountain.utils.entities.SkeletonWolfBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.SkeletonWolfJavaEntityInstance;
 import micheal65536.fountain.utils.entities.SpiderBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.SpiderJavaEntityInstance;
 import micheal65536.fountain.utils.entities.TntJavaEntityInstance;
@@ -166,7 +170,7 @@ public class EntityTranslator
 			case "genoa:rainbow_sheep" -> new SheepJavaEntityInstance<>("genoa:rainbow_sheep", new SheepBedrockEntityInstance());
 			case "genoa:rocky_sheep" -> new SheepJavaEntityInstance<>("genoa:rocky_sheep", new SheepBedrockEntityInstance());
 			case "genoa:fuzzy_sheep" -> new SheepJavaEntityInstance<>("genoa:fuzzy_sheep", new SheepBedrockEntityInstance());
-			case "genoa:horned_sheep" -> new SheepJavaEntityInstance<>("genoa:horned_sheep", new SheepBedrockEntityInstance());
+			case "genoa:horned_sheep" -> new HornedSheepJavaEntityInstance<>("genoa:horned_sheep", new HornedSheepBedrockEntityInstance());
 
 			case "genoa:genoa_slime" -> new MobJavaEntityInstance<>("genoa:genoa_slime", new MobBedrockEntityInstance());
 			case "genoa:genoa_slime_half" -> new MobJavaEntityInstance<>("genoa:genoa_slime_half", new MobBedrockEntityInstance());
@@ -177,7 +181,7 @@ public class EntityTranslator
 			case "genoa:melon_golem" -> new MobJavaEntityInstance<>("genoa:melon_golem", new MobBedrockEntityInstance());
 
 			case "genoa:jolly_llama" -> new JollyLlamaJavaEntityInstance<>("genoa:jolly_llama", new JollyLlamaBedrockEntityInstance());
-			case "genoa:skeleton_wolf" -> new AgeableJavaEntityInstance<>("genoa:skeleton_wolf", new AgeableBedrockEntityInstance());
+			case "genoa:skeleton_wolf" -> new SkeletonWolfJavaEntityInstance<>("genoa:skeleton_wolf", new SkeletonWolfBedrockEntityInstance());
 			case "genoa:glow_squid" -> new MobJavaEntityInstance<>("genoa:glow_squid", new MobBedrockEntityInstance());
 
 			case "genoa:bone_spider" -> new BoneSpiderJavaEntityInstance<>("genoa:bone_spider", new BoneSpiderBedrockEntityInstance());
