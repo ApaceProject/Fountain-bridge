@@ -75,7 +75,10 @@ jobs:
           git clone --depth 1 https://github.com/ApaceProject/Fountain-connector-plugin-base.git /tmp/connector-base
           cd /tmp/connector-base
           chmod +x mvnw
-          ./mvnw -B -DskipTests install
+          # the maven cache is shared across runs - purge any partial installs
+          # of earlier failed attempts and force snapshot re-resolution
+          rm -rf ~/.m2/repository/micheal65536 || true
+          ./mvnw -B -U -DskipTests install
 
       - name: Build the bridge
         env:
