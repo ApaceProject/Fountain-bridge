@@ -159,6 +159,12 @@ public class EntityTranslator
 			case "genoa:genoa_slime_quarter" -> new MobJavaEntityInstance<>("genoa:genoa_slime_quarter", new MobBedrockEntityInstance());
 			case "genoa:tropical_slime" -> new MobJavaEntityInstance<>("genoa:tropical_slime", new MobBedrockEntityInstance());
 
+			// 1.20.4 mobs (Apace content update) - the generic Mob translator
+			// pair renders them; the entity definitions come from the resource
+			// pack the panel serves
+			case "minecraft:sniffer" -> new MobJavaEntityInstance<>("minecraft:sniffer", new MobBedrockEntityInstance());
+			case "minecraft:camel" -> new MobJavaEntityInstance<>("minecraft:camel", new MobBedrockEntityInstance());
+
 			default -> null;
 		};
 	}
