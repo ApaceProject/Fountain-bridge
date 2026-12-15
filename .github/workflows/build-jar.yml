@@ -74,7 +74,7 @@ jobs:
         run: |
           # our fork of the connector plugin base is private - clone with the
           # job token (same org, contents: read)
-          git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/ApaceProject/Fountain-connector-plugin-base.git /tmp/connector-base
+          git clone --depth 1 https://x-access-token:${{ secrets.PRIVATE_REPO_TOKEN }}@github.com/ApaceProject/Fountain-connector-plugin-base.git /tmp/connector-base
           cd /tmp/connector-base
           chmod +x mvnw
           # the maven cache is shared across runs - purge any partial installs
