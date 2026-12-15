@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -89,9 +89,46 @@ jobs:
           chmod +x mvnw
           ./mvnw -B -DskipTests -U package
 
+      # The raw fork build must never ship: it lacks the RemotePlayer
+      # classes (multiplayer - the 27.11 kick incident). The shippable
+      # artifact is the stock jar from the Apace repo with the mob
+      # translator overlay: EntityTranslator recompiled against the stock
+      # jar and overlaid on top of it. The merged jar replaces the fork
+      # build under the same name, so every downstream upload carries it.
+      - name: Merge the mob cases into the stock bridge jar
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
+        run: |
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/stock.jar \
+            https://raw.githubusercontent.com/ApaceProject/Apace/main/server_jars/fountain-0.0.1-SNAPSHOT-jar-with-dependencies.jar
+          chmod +x overlay/merge.sh
+          overlay/merge.sh /tmp/stock.jar overlay target/fountain-0.0.2-SNAPSHOT-jar-with-dependencies.jar
+
       - name: Upload the jar
         uses: actions/upload-artifact@v4
         with:
           name: fountain-jar-with-dependencies
           path: target/fountain-*-jar-with-dependencies.jar
           if-no-files-found: error
+
+      # Rolling release: the Apace content image resolves the newest
+      # fountain-<version>-SNAPSHOT-jar-with-dependencies.jar asset from the
+      # bridge-1.20.4-mobs tag and bakes it into the image (BRIDGE_JAR_URL),
+      # so this release must always carry exactly one latest jar.
+      - name: Publish the jar to the rolling release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag=bridge-1.20.4-mobs
+          jar=$(ls target/fountain-*-jar-with-dependencies.jar)
+          name=$(basename "$jar")
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --target "$(git rev-parse HEAD)" \
+              --title "Fountain bridge with the 1.20.4 mobs" \
+              --notes "Rolling release: rebuilt on every push to master."
+          gh release upload "$tag" "$jar" --clobber
+          for asset in $(gh release view "$tag" --json assets --jq '.assets[].name'); do
+            if [ "$asset" != "$name" ] && echo "$asset" | grep -qE '^fountain-[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT-jar-with-dependencies\.jar$'; then
+              gh release delete-asset "$tag" "$asset" --yes
+            fi
+          done
