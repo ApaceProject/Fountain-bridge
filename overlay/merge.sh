@@ -22,6 +22,15 @@ STOCK="$1"
 OVERLAY_DIR="$2"
 OUT="$3"
 
+# Absolutyzacja wszystkich sciezek: jar uf uruchamia sie po cd do $WORK/classes,
+# wiec wzgledne OUT (jak w CI: target/...) nie istnieje z tamtad i padal na
+# createTempFileInSameDirectoryAs. OUT_DIR gwarantuje katalog docelowy.
+STOCK=$(readlink -f "$STOCK")
+OVERLAY_DIR=$(readlink -f "$OVERLAY_DIR")
+OUT_DIR=$(dirname "$OUT")
+mkdir -p "$OUT_DIR"
+OUT=$(cd "$OUT_DIR" && pwd)/$(basename "$OUT")
+
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 ANNOTATIONS_JAR=${ANNOTATIONS_JAR:-$(dirname "$(readlink -f "$0")")/annotations.jar}
 JAVAC=${JAVAC:-$(command -v javac || echo /tmp/jdk21/bin/javac)}
