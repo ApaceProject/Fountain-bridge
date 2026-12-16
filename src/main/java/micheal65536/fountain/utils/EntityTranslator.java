@@ -40,6 +40,7 @@ import micheal65536.fountain.utils.entities.RabbitBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.RabbitJavaEntityInstance;
 import micheal65536.fountain.utils.entities.SheepBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.SheepJavaEntityInstance;
+import micheal65536.fountain.utils.entities.SkeletonBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.SkeletonWolfBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.SkeletonWolfJavaEntityInstance;
 import micheal65536.fountain.utils.entities.SpiderBedrockEntityInstance;
@@ -74,11 +75,11 @@ public class EntityTranslator
 			case TROPICAL_FISH -> new MobJavaEntityInstance<>("minecraft:tropicalfish", new MobBedrockEntityInstance());    // TODO: variants
 
 			case CREEPER -> new CreeperJavaEntityInstance<>("minecraft:creeper", new CreeperBedrockEntityInstance());
-			case SKELETON -> new MobJavaEntityInstance<>("minecraft:skeleton", new MobBedrockEntityInstance());
+			case SKELETON -> new MobJavaEntityInstance<>("minecraft:skeleton", new SkeletonBedrockEntityInstance());
 			case SPIDER -> new SpiderJavaEntityInstance<>("minecraft:spider", new SpiderBedrockEntityInstance());
 			case WITCH -> new MobJavaEntityInstance<>("minecraft:witch", new MobBedrockEntityInstance());
 			case HUSK -> shownAs("minecraft:husk", new ZombieJavaEntityInstance<>("minecraft:zombie", new ZombieBedrockEntityInstance()));
-			case STRAY -> shownAs("minecraft:stray", new MobJavaEntityInstance<>("minecraft:skeleton", new MobBedrockEntityInstance()));
+			case STRAY -> shownAs("minecraft:stray", new MobJavaEntityInstance<>("minecraft:skeleton", new SkeletonBedrockEntityInstance()));
 			case CAVE_SPIDER -> shownAs("minecraft:cave_spider", new SpiderJavaEntityInstance<>("minecraft:spider", new SpiderBedrockEntityInstance()));
 			case ZOMBIE -> new ZombieJavaEntityInstance<>("minecraft:zombie", new ZombieBedrockEntityInstance());
 
